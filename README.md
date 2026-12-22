@@ -10,6 +10,23 @@
 
 ---
 
+## 效果预览
+
+![OBS 歌曲组件与透明双语纯歌词实景效果](./docs/images/obs-widgets-showcase.jpg)
+
+| 深色主题控制台（自适应 EchoMusic 深色模式） | 浅色主题控制台（自适应 EchoMusic 浅色模式） |
+| :---: | :---: |
+| ![深色主题控制台](./docs/images/console-dark.png) | ![浅色主题控制台](./docs/images/console-light.png) |
+
+<details>
+<summary>点击展开：防捣乱点歌规则与双模式直播间接入面板</summary>
+
+![规则设置与直播间接入面板](./docs/images/obs-and-rules.png)
+
+</details>
+
+---
+
 ## 核心特性
 
 - **双通道 B站直播间接入**：支持「**直播间房间号直连**」（WBI 签名，免身份码）与「**主播身份码（OpenBLive）**」自由切换，断线自动指数退避重连。
