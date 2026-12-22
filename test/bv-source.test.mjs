@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createBiliSource, extractBiliShortUrl, isBiliQuery, parseBiliVideo} from '../src/bv-source.mjs';
+import {createBiliSource, extractBiliShortUrl, isBiliQuery, parseBiliVideo, preferStableBiliUrls} from '../src/bv-source.mjs';
 
 const bvid = 'BV1ZRk1znEfz';
 const mainAudio = 'https://a.bilivideo.com/audio.m4s';
@@ -133,4 +133,12 @@ test('helper timeout gets a readable Chinese error message', async () => {
     measure() {},
   });
   await assert.rejects(source('https://b23.tv/slowlink'), /B 站音源响应超时，请稍后重试/);
+});
+
+test('preferStableBiliUrls prioritizes official mirror CDN over mountaintoys/mcdn PCDN', () => {
+  const pcdn = 'https://xy116x196x140x49xy.edge.mountaintoys.cn:8082/1119131751-1-30280.m4s';
+  const mcdn = 'https://xy1x2x3x4xy.mcdn.bilivideo.cn:4483/1119131751-1-30280.m4s';
+  const cn = 'https://cn-jsnt-ct-01-02.bilivideo.com/1119131751-1-30280.m4s';
+  const upos = 'https://upos-sz-mirrorhw.bilivideo.com/1119131751-1-30280.m4s';
+  assert.deepEqual(preferStableBiliUrls([pcdn, mcdn, cn, upos]), [cn, upos, pcdn, mcdn]);
 });

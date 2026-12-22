@@ -23,7 +23,7 @@
   - 支持管理员名单（UID / OpenID）、观众黑名单、歌曲屏蔽词、自定义指令别名与「**一键复制直播间点歌说明**」。
 - **无缝衔接 EchoMusic 原生歌单 & 响度均衡**：
   - 正在播放自建歌单、我喜欢、收藏或云盘歌单时收到点歌，自动等待当前曲目播完无缝切入点歌；点歌播完后自动恢复原歌单与原播放模式（顺序 / 随机 / 单曲循环）。
-  - 接入 EchoMusic 原生「音量均衡」（ITU-R BS.1770-5 响度测量），BV 与缺少响度数据的云盘音源自动对齐目标响度。
+  - 接入 EchoMusic 原生「音量均衡」（ITU-R BS.1770-5 响度测量），不仅覆盖 BV 点歌与云盘音源，也为**缺少官方响度数据的酷狗曲库新歌**自动实测并对齐目标响度。
   - 深度适配 **EchoMusic 2.3.3** 最小化后台防降频（IPC 驱动弹幕轮询、直读原生歌词存储、BV 来源元数据隔离）。
 - **两大 OBS 透明浏览器组件（低开销 60fps 同步）**：
   - **歌曲组件 (`/song`)**：复刻自 [now-playing-service](https://github.com/Widdit/now-playing-service) 经典三区块视觉设计（前端代码独立重写），封面自动取色、超长歌名柔边往返滚动、自动去除外语歌冗余歌手前缀与中文译名（保留 Live / Remix / 版本标注），支持暂停自动隐藏。
@@ -117,7 +117,7 @@ cd helper && go vet ./... && go test -v ./...
 
 # 完整构建：编译 Windows Go helper + 打包发布 ZIP + 安全校验
 npm run build:all
-# 产物位于 release/echomusic-bili-live-v1.6.1-win-x64.zip 与对应的 .sha256.txt
+# 产物位于 release/echomusic-bili-live-v1.6.0-win-x64.zip 与对应的 .sha256.txt
 ```
 
 ---

@@ -55,6 +55,27 @@ export function isBiliQuery(input) {
   return Boolean(parseBiliVideo(input) || extractBiliShortUrl(input));
 }
 
+function biliCdnRank(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    const host = u.hostname.toLowerCase().replace(/\.$/, '');
+    if (u.port && u.port !== '443') return 2;
+    if (host.includes('mcdn') || /(?:^|\.)(?:mountaintoys\.cn|szbdyd\.com)$/.test(host)) return 2;
+    if (/^(?:upos-|cn-).*\.bilivideo\.com$/.test(host)) return 0;
+    return 1;
+  } catch {
+    return 3;
+  }
+}
+
+export function preferStableBiliUrls(urls) {
+  const unique = [...new Set((Array.isArray(urls) ? urls : []).filter(u => /^https:\/\//i.test(u || '')))];
+  return unique
+    .map((url, index) => ({url, index, rank: biliCdnRank(url)}))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map(item => item.url);
+}
+
 export async function resolveBiliDash(request, video, savedCid) {
   const headers = {Referer: 'https://www.bilibili.com/'};
   async function get(path, params) {
@@ -76,10 +97,10 @@ export async function resolveBiliDash(request, video, savedCid) {
   const streams = (play.dash?.audio || []).filter(stream =>
     (stream.mimeType ?? stream.mime_type) === 'audio/mp4' && /^mp4a(?:\.|$)/i.test(stream.codecs || '')
   ).sort((a, b) => b.bandwidth - a.bandwidth);
-  const audioUrls = [...new Set(streams.flatMap(stream => [
+  const audioUrls = [...new Set(streams.flatMap(stream => preferStableBiliUrls([
     stream.baseUrl || stream.base_url,
     ...(stream.backupUrl || stream.backup_url || []),
-  ]).filter(url => /^https:\/\//i.test(url || '')))];
+  ])))];
   return {
     bvid: view.bvid, cid, page: part?.page || 1,
     title: view.title, artist: view.owner?.name, cover: view.pic,

@@ -180,6 +180,35 @@ func (m *Manager) expandShortLink(ctx context.Context, input string) (*ExpandedS
 	}, nil
 }
 
+func biliCDNRank(raw string) int {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil {
+		return 3
+	}
+	host := strings.ToLower(strings.TrimSuffix(u.Hostname(), "."))
+	port := u.Port()
+	if port != "" && port != "443" {
+		return 2
+	}
+	if strings.Contains(host, "mcdn") ||
+		host == "mountaintoys.cn" || strings.HasSuffix(host, ".mountaintoys.cn") ||
+		host == "szbdyd.com" || strings.HasSuffix(host, ".szbdyd.com") {
+		return 2
+	}
+	if strings.HasSuffix(host, ".bilivideo.com") && (strings.HasPrefix(host, "upos-") || strings.HasPrefix(host, "cn-")) {
+		return 0
+	}
+	return 1
+}
+
+func sortBiliCDNURLs(urls []string) []string {
+	out := uniqueStrings(urls)
+	sort.SliceStable(out, func(i, j int) bool {
+		return biliCDNRank(out[i]) < biliCDNRank(out[j])
+	})
+	return out
+}
+
 func uniqueStrings(items []string) []string {
 	seen := make(map[string]struct{}, len(items))
 	out := make([]string, 0, len(items))
@@ -399,7 +428,7 @@ func (m *Manager) fetchDashAudioURLs(ctx context.Context, bvid string, cid int64
 			}
 		}
 		if len(filtered) > 0 {
-			cands = append(cands, candidate{bw: s.Bandwidth, urls: filtered})
+			cands = append(cands, candidate{bw: s.Bandwidth, urls: sortBiliCDNURLs(filtered)})
 		}
 	}
 	sort.Slice(cands, func(i, j int) bool { return cands[i].bw > cands[j].bw })
@@ -407,7 +436,7 @@ func (m *Manager) fetchDashAudioURLs(ctx context.Context, bvid string, cid int64
 	for _, c := range cands {
 		out = append(out, c.urls...)
 	}
-	return uniqueStrings(out), nil
+	return sortBiliCDNURLs(out), nil
 }
 
 func (m *Manager) fetchProgressiveURLs(ctx context.Context, bvid string, cid int64) ([]string, error) {
@@ -444,5 +473,5 @@ func (m *Manager) fetchProgressiveURLs(ctx context.Context, bvid string, cid int
 			}
 		}
 	}
-	return uniqueStrings(out), nil
+	return sortBiliCDNURLs(out), nil
 }

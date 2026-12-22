@@ -124,9 +124,47 @@ export async function activate(ctx) {
   ctx.dispose(() => loudness.dispose());
   const normalizationEnabled = () => valueOf(ctx.stores?.settings?.volumeNormalization) !== false;
   const measureBV = info => {
-    if (!normalizationEnabled() || !info?.bvid || !info.cid || !info.proxyUrl) return null;
-    const rendition = new URL(info.directUrl).pathname.split('/').pop();
-    return loudness.get(`bv:${info.bvid}:${info.cid}:${rendition}`, info.proxyUrl, Number(info.duration));
+    const candidates = [...new Set([...(Array.isArray(info?.proxyUrls) ? info.proxyUrls : []), info?.proxyUrl].filter(Boolean))];
+    if (!normalizationEnabled() || !info?.bvid || !info.cid || !candidates.length) return null;
+    let rendition = String(info.cid);
+    try {
+      rendition = new URL(info.directUrl).pathname.split('/').pop() || rendition;
+    } catch {}
+    return loudness.get(`bv:${info.bvid}:${info.cid}:${rendition}`, candidates, Number(info.duration));
+  };
+
+  const extractKugouUrls = payload => {
+    const body = payload?.body || payload;
+    const data = body?.data || body || {};
+    if (Number(data.is_free_part) === 1 || Number(body?.is_free_part) === 1) return [];
+    const out = [];
+    const push = val => {
+      if (typeof val === 'string' && /^https?:\/\//i.test(val.trim())) out.push(val.trim());
+    };
+    push(data.url);
+    if (Array.isArray(data.url)) data.url.forEach(push);
+    const backup = data.backup_url ?? data.backupUrl;
+    if (Array.isArray(backup)) backup.forEach(push);
+    else push(backup);
+    return [...new Set(out)];
+  };
+
+  const fetchLightCatalogUrls = async track => {
+    const getSongUrl = ctx.kugou?.song?.getSongUrl;
+    if (typeof getSongUrl !== 'function' || !track?.hash) return [];
+    const meta = {
+      ...(track.albumId ? {albumId: track.albumId} : {}),
+      ...(track.albumAudioId || track.mixSongId ? {albumAudioId: track.albumAudioId || track.mixSongId} : {}),
+    };
+    try {
+      const res = await Promise.race([
+        getSongUrl(track.hash, '128', undefined, meta),
+        sleep(2500).then(() => null),
+      ]);
+      return res ? extractKugouUrls(res) : [];
+    } catch {
+      return [];
+    }
   };
 
   const host = {
@@ -238,18 +276,36 @@ export async function activate(ctx) {
     });
     if (disposeAudio) ctx.dispose(disposeAudio);
 
-    // Keep native catalog metadata. Measure only cloud tracks whose resolved
-    // source is missing loudness metadata.
-    const disposeCloudLoudness = ctx.player.audioSource?.register?.({
-      id: 'cloud-loudness', transformStages: ['cloud'],
-      transform: async ({track, source}) => {
-        if (!normalizationEnabled() || source.loudness || source.audioTrackId || !track?.hash || !source?.url) return;
-        const key = `cloud:${track.hash}:${source.sourceKind}:${source.quality}:${source.effect}:${source.url.split('?')[0]}`;
-        const measured = await loudness.get(key, source.url, Number(track.duration));
+    // Keep native loudness metadata whenever available. When catalog, cloud, or
+    // fallback tracks lack server-side loudness (e.g., newly released tracks),
+    // measure real integrated LUFS with lightweight 128k probe for lossless/MKV.
+    const disposeTrackLoudness = ctx.player.audioSource?.register?.({
+      id: 'track-loudness', transformStages: ['catalog', 'cloud', 'after-catalog', 'final-fallback'],
+      transform: async ({track, source, stage}) => {
+        if (!normalizationEnabled() || Number.isFinite(source?.loudness?.lufs)) return;
+        const heavyCatalog = stage === 'catalog' && Boolean(
+          source.audioTrackId ||
+          ['flac', 'high', 'viper_tape', 'viper_clear', 'viper_atmos'].includes(source.quality) ||
+          /\.(?:flac|wav|ape)(?:\?|$)/i.test(String(source.url || ''))
+        );
+        const candidates = [];
+        if (heavyCatalog) {
+          candidates.push(...await fetchLightCatalogUrls(track));
+        }
+        if (!source.audioTrackId) {
+          if (Array.isArray(source.urls)) candidates.push(...source.urls);
+          if (source.url) candidates.push(source.url);
+        }
+        const uniqueUrls = [...new Set(candidates.filter(u => /^https?:\/\//i.test(String(u || ''))))];
+        if (!uniqueUrls.length) return;
+        const trackKey = String(track?.hash || track?.id || String(source.url || '').split('?')[0]);
+        if (!trackKey) return;
+        const key = `track:${trackKey}:${source.sourceKind || stage}:${source.quality || ''}:${source.effect || ''}`;
+        const measured = await loudness.get(key, uniqueUrls, Number(track?.duration));
         if (measured) return {loudness: measured};
       },
     });
-    if (disposeCloudLoudness) ctx.dispose(disposeCloudLoudness);
+    if (disposeTrackLoudness) ctx.dispose(disposeTrackLoudness);
   } catch (e) {
     controller.log('error', 'B站音源接入失败：' + (e?.message || e));
   }

@@ -16,8 +16,12 @@ var allowedMediaSuffixes = []string{
 	"hdslb.com",
 	"akamaized.net",
 	"szbdyd.com",
+	"mountaintoys.cn",
 	"bilicdn1.com",
 	"bilicdn2.com",
+	"bilicdn3.com",
+	"bilicdn4.com",
+	"bilicdn5.com",
 }
 
 func allowedMediaURL(rawURL string) error {

@@ -99,7 +99,7 @@ function createMockCtx() {
       },
       audioSource: {
         register(def) {
-          const rec = {id: def.id, disposed: false};
+          const rec = {id: def.id, transformStages: def.transformStages, transform: def.transform, resolve: def.resolve, disposed: false};
           audioSources.push(rec);
           return () => { rec.disposed = true; };
         },
@@ -152,56 +152,68 @@ test('built dist/plugin/index.js activates cleanly, serves optimized OBS routes,
   const mod = await import(pathToFileURL(DIST_ENTRY).href);
   const env = createMockCtx();
   await mod.activate(env.ctx);
+  try {
+    const handler = env.getWebHandler();
+    assert.ok(handler, 'web server handler should be registered');
 
-  const handler = env.getWebHandler();
-  assert.ok(handler, 'web server handler should be registered');
+    // 1. /overlay/state omits heavy timeline.lines array, returns timelineKey + live ctx.lyric line
+    const stateResp = await handler({method: 'GET', path: '/overlay/state', headers: {}});
+    assert.equal(stateResp.status, 200);
+    const stateJson = JSON.parse(stateResp.body);
+    assert.equal(stateJson.lyrics.current, 'First Line');
+    assert.equal(stateJson.lyrics.translation, '第一句');
+    assert.equal(stateJson.lyrics.timeline, undefined, 'overlay/state should omit full timeline lines');
+    assert.ok(stateJson.lyrics.timelineKey && stateJson.lyrics.timelineKey !== 'empty');
 
-  // 1. /overlay/state omits heavy timeline.lines array, returns timelineKey + live ctx.lyric line
-  const stateResp = await handler({method: 'GET', path: '/overlay/state', headers: {}});
-  assert.equal(stateResp.status, 200);
-  const stateJson = JSON.parse(stateResp.body);
-  assert.equal(stateJson.lyrics.current, 'First Line');
-  assert.equal(stateJson.lyrics.translation, '第一句');
-  assert.equal(stateJson.lyrics.timeline, undefined, 'overlay/state should omit full timeline lines');
-  assert.ok(stateJson.lyrics.timelineKey && stateJson.lyrics.timelineKey !== 'empty');
+    // 2. /overlay/timeline serves the full cached timeline on demand
+    const tlResp = await handler({method: 'GET', path: '/overlay/timeline', headers: {}});
+    assert.equal(tlResp.status, 200);
+    const tlJson = JSON.parse(tlResp.body);
+    assert.equal(tlJson.key, stateJson.lyrics.timelineKey);
+    assert.equal(tlJson.lines.length, 2);
 
-  // 2. /overlay/timeline serves the full cached timeline on demand
-  const tlResp = await handler({method: 'GET', path: '/overlay/timeline', headers: {}});
-  assert.equal(tlResp.status, 200);
-  const tlJson = JSON.parse(tlResp.body);
-  assert.equal(tlJson.key, stateJson.lyrics.timelineKey);
-  assert.equal(tlJson.lines.length, 2);
+    // 3. /song/state cleans title via songWidgetTitle and omits removed requestNotices
+    const token = env.storageMap.get('control-token');
+    assert.match(token, /^[a-f0-9]{64}$/);
+    const simResp = await handler({
+      method: 'POST',
+      path: '/api/action',
+      headers: {'x-echo-live-token': token},
+      body: new TextEncoder().encode(JSON.stringify({action: 'simulate', text: '点歌 七里香'})),
+    });
+    assert.equal(simResp.status, 200);
 
-  // 3. /song/state cleans title via songWidgetTitle and omits removed requestNotices
-  const token = env.storageMap.get('control-token');
-  assert.match(token, /^[a-f0-9]{64}$/);
-  const simResp = await handler({
-    method: 'POST',
-    path: '/api/action',
-    headers: {'x-echo-live-token': token},
-    body: new TextEncoder().encode(JSON.stringify({action: 'simulate', text: '点歌 七里香'})),
-  });
-  assert.equal(simResp.status, 200);
+    const songResp = await handler({method: 'GET', path: '/song/state', headers: {}});
+    const songJson = JSON.parse(songResp.body);
+    assert.equal(songJson.current.title, 'セプテンバー (札幌 version)');
+    assert.equal(songJson.requestNotices, undefined);
+    assert.equal(songJson.style.songRequestNotice, undefined);
 
-  const songResp = await handler({method: 'GET', path: '/song/state', headers: {}});
-  const songJson = JSON.parse(songResp.body);
-  assert.equal(songJson.current.title, 'セプテンバー (札幌 version)');
-  assert.equal(songJson.requestNotices, undefined);
-  assert.equal(songJson.style.songRequestNotice, undefined);
+    // 4. EchoMusic 2.3.3 onTimeUpdate kickPoll hook is wired
+    assert.equal(typeof env.getTimeUpdateCb(), 'function');
 
-  // 4. EchoMusic 2.3.3 onTimeUpdate kickPoll hook is wired
-  assert.equal(typeof env.getTimeUpdateCb(), 'function');
+    // 5. HTML routes render cleanly (250ms polling, no redundant request-notice banner)
+    const songPage = await handler({method: 'GET', path: '/song', headers: {}});
+    assert.doesNotMatch(songPage.body, /id="request-notice"|点歌成功/);
+    assert.match(songPage.body, /setInterval\(updateSong,\s*250\)/);
+    const lyricPage = await handler({method: 'GET', path: '/desktop-lyrics', headers: {}});
+    assert.match(lyricPage.body, /\/overlay\/timeline/);
+    assert.match(lyricPage.body, /setInterval\(update,\s*250\)/);
 
-  // 5. HTML routes render cleanly (250ms polling, no redundant request-notice banner)
-  const songPage = await handler({method: 'GET', path: '/song', headers: {}});
-  assert.doesNotMatch(songPage.body, /id="request-notice"|点歌成功/);
-  assert.match(songPage.body, /setInterval\(updateSong,\s*250\)/);
-  const lyricPage = await handler({method: 'GET', path: '/desktop-lyrics', headers: {}});
-  assert.match(lyricPage.body, /\/overlay\/timeline/);
-  assert.match(lyricPage.body, /setInterval\(update,\s*250\)/);
-
-  // 6. Both bilibili-bv and cloud-loudness audioSource registrations are properly disposed on unload
-  assert.deepEqual(env.audioSources.map(a => a.id), ['bilibili-bv', 'cloud-loudness']);
-  for (const d of env.disposers) await d();
+    // 6. Both bilibili-bv and track-loudness audioSource registrations cover catalog+cloud and are disposed on unload
+    assert.deepEqual(env.audioSources.map(a => a.id), ['bilibili-bv', 'track-loudness']);
+    const trackLoudness = env.audioSources.find(a => a.id === 'track-loudness');
+    assert.ok(trackLoudness.transformStages.includes('catalog'), 'track-loudness must cover catalog tracks missing native loudness');
+    assert.ok(trackLoudness.transformStages.includes('cloud'), 'track-loudness must cover cloud tracks');
+    // Track that already has native loudness skips immediately
+    const skipped = await trackLoudness.transform({
+      track: {hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', duration: 240},
+      source: {url: 'https://cdn.example.com/song.mp3', sourceKind: 'catalog', quality: '320', effect: 'none', loudness: {lufs: -8.5, peak: 1.0, gain: 0}},
+      stage: 'catalog',
+    });
+    assert.equal(skipped, undefined);
+  } finally {
+    for (const d of env.disposers) await d();
+  }
   assert.equal(env.audioSources.every(a => a.disposed), true);
 });

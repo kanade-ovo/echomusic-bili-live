@@ -127,6 +127,7 @@ func TestAllowedMediaURLWhitelist(t *testing.T) {
 		"https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/12/34/audio.m4s",
 		"https://cn-sh-fx-01-01.bilivideo.cn/audio.m4s",
 		"https://xy123x45x67x89xy.mcdn.bilivideo.cn:4483/v1/resource/audio.m4s",
+		"https://xy116x196x140x49xy.edge.mountaintoys.cn:8082/v1/resource/audio.m4s",
 		"https://i0.hdslb.com/bfs/archive/cover.jpg",
 	}
 	for _, u := range allowed {
@@ -186,8 +187,8 @@ func TestResolveBVPrefersDashAndAvoidsFFmpeg(t *testing.T) {
 									"bandwidth": 192000,
 									"mimeType":  "audio/mp4",
 									"codecs":    "mp4a.40.2",
-									"baseUrl":   "https://hi.bilivideo.com/hi.m4s",
-									"backupUrl": []string{"https://bak.bilivideo.com/hi.m4s"},
+									"baseUrl":   "https://xy116x196x140x49xy.edge.mountaintoys.cn:8082/hi.m4s",
+									"backupUrl": []string{"https://upos-sz-mirrorhw.bilivideo.com/hi.m4s", "https://cn-jsnt-ct-01-02.bilivideo.com/hi.m4s"},
 								},
 							},
 						},
@@ -214,8 +215,8 @@ func TestResolveBVPrefersDashAndAvoidsFFmpeg(t *testing.T) {
 	if !info.IsDash || info.CID != 102 || info.Page != 2 || info.Duration != 210 {
 		t.Fatalf("unexpected info: %+v", info)
 	}
-	if info.AudioUrl != "https://hi.bilivideo.com/hi.m4s" {
-		t.Fatalf("expected highest bandwidth DASH audio, got %q", info.AudioUrl)
+	if info.AudioUrl != "https://upos-sz-mirrorhw.bilivideo.com/hi.m4s" {
+		t.Fatalf("expected official mirror CDN before PCDN, got %q (all=%v)", info.AudioUrl, info.AudioUrls)
 	}
 	if !strings.HasPrefix(info.Cover, "https://") {
 		t.Fatalf("expected https cover, got %q", info.Cover)
