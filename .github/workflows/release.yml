@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    name: Build & Publish Windows Plugin Release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache-dependency-path: helper/go.sum
+      - name: Run Go tests
+        working-directory: helper
+        run: |
+          go vet ./...
+          go test -v ./...
+      - name: Build plugin, compile helper, package ZIP & verify
+        run: node scripts/build.mjs --with-helper --package --verify
+      - name: Run Node.js tests against built plugin
+        run: npm test
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: echomusic-bili-live-release
+          path: release/*
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release/*.zip
+            release/*.sha256.txt

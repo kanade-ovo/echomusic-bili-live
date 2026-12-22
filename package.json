@@ -1,0 +1,23 @@
+{
+  "name": "echomusic-bili-live",
+  "version": "1.6.0",
+  "private": true,
+  "type": "module",
+  "description": "EchoMusic plugin for Bilibili live room danmaku song requests, BV audio streaming, and OBS song/lyric widgets.",
+  "author": "kanade-ovo",
+  "license": "MIT",
+  "homepage": "https://github.com/kanade-ovo/echomusic-bili-live",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kanade-ovo/echomusic-bili-live.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:all": "node scripts/build.mjs --with-helper --package --verify",
+    "test": "node --test test/*.test.mjs",
+    "verify": "node scripts/build.mjs --verify"
+  }
+}

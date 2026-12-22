@@ -1,0 +1,26 @@
+# Build & release outputs
+dist/
+release/
+*.zip
+*.sha256.txt
+
+# Compiled helper binaries (built via Go / GitHub Actions)
+helper/echo-live-helper
+helper/echo-live-helper.exe
+bin/
+
+# Local private config & credentials
+connection.json
+*.local.json
+private/
+.env
+.env.*
+
+# Editor / OS / tooling artifacts
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.vscode/
+.idea/

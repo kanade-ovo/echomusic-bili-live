@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test-js:
+    name: Node.js Build & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build plugin bundle and verify release safety gates
+        run: node scripts/build.mjs --verify
+      - name: Run Node.js test suite
+        run: npm test
+
+  test-go:
+    name: Go Helper Vet, Test & Cross-Compile
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: helper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache-dependency-path: helper/go.sum
+      - name: Format check & go vet
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+      - name: Run Go unit tests
+        run: go test -v -race ./...
+      - name: Cross-compile Windows amd64 helper binary
+        env:
+          CGO_ENABLED: '0'
+          GOOS: windows
+          GOARCH: amd64
+        run: go build -buildvcs=false -mod=mod -trimpath -ldflags "-H=windowsgui -s -w" -o ../dist/echo-live-helper.exe .

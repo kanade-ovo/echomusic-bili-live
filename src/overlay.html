@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:,"><title>EchoMusic · OBS 歌词</title>
+  <style>
+    :root {
+      --accent: #52dfa9;
+      --card-bg: rgba(12, 13, 16, 0.86);
+      --card-bg-solid: #111317;
+      --card-border: rgba(255, 255, 255, 0.09);
+      --divider: rgba(255, 255, 255, 0.08);
+      --text-primary: #f3f5f8;
+      --text-secondary: rgba(232, 236, 242, 0.88);
+      --text-muted: rgba(175, 184, 198, 0.68);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: transparent;
+      font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    body {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .obs-overlay-card {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 8px;
+      padding: 20px 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    }
+    .song-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--divider);
+    }
+    .song-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .eq-badge {
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .eq-bar {
+      width: 2px;
+      height: 100%;
+      border-radius: 1px;
+      background: var(--text-primary);
+      opacity: 0.82;
+      transform-origin: bottom;
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(1) { animation-delay: 0s; }
+    .eq-bar:nth-child(2) { animation-delay: 0.24s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.44s; }
+    .eq-bar:nth-child(4) { display: none; }
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+    .song-text { flex: 1; min-width: 0; overflow: hidden; }
+    .song-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .inline-artist { color: var(--text-muted); font-weight: 400; }
+    .live-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .lyric-block { text-align: center; padding: 18px 0 16px; }
+    @keyframes lyricEnter {
+      0% { opacity: 0.86; transform: translateY(2px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .lyric-main {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+      color: var(--accent);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.62), 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+    .lyric-sub {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.56);
+    }
+    .lyric-next {
+      font-size: 14px;
+      line-height: 1.5;
+      margin-top: 6px;
+      opacity: 0.65;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.48);
+    }
+    .lyric-main, .lyric-sub, .lyric-next { overflow-wrap: anywhere; white-space: pre-wrap; }
+    .lyric-block.enter { animation: lyricEnter .10s ease-out both; }
+    .footer-section { padding-top: 12px; }
+    .progress-track {
+      width: 100%;
+      height: 2px;
+      border-radius: 1px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: var(--text-primary);
+      opacity: 0.88;
+      transition: none;
+    }
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .queue-status { display: inline-flex; align-items: center; gap: 6px; }
+    .queue-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(175, 184, 198, 0.4); }
+    .queue-dot.has-queue { background: var(--accent); }
+    .time-text { font-variant-numeric: tabular-nums; opacity: 0.85; }
+    [hidden] { display: none !important; }
+    .paused .eq-bar { animation-play-state: paused; transform: scaleY(0.32); }
+    .paused .eq-badge { opacity: 0.45; }
+    .queue-list { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--divider); }
+    .queue-row { display: flex; gap: 10px; align-items: baseline; font-size: 12px; line-height: 1.6; padding: 1px 0; }
+    .queue-number { color: var(--text-muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .queue-song { color: var(--text-secondary); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    body:not(.transparent) .obs-overlay-card { background: var(--card-bg-solid); }
+    body.lyrics-only, .lyrics-only .obs-overlay-card { background: transparent !important; }
+    .lyrics-only .song-header, .lyrics-only .footer-section { display: none; }
+    .lyrics-only .obs-overlay-card { max-width: none; padding: 8px 12px; background: transparent; border: 0; box-shadow: none; }
+    .lyrics-only .lyric-block { padding: 0; }
+    @media(max-width:400px) {
+      body { padding: 12px; }
+      .obs-overlay-card { padding: 16px; }
+      .song-header { gap: 8px; }
+      .footer-meta { gap: 10px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .eq-bar, .lyric-block.enter { animation: none; }
+    }
+  </style>
+</head>
+<body class="__OVERLAY_MODE__ paused transparent">
+  <div class="obs-overlay-card">
+    <div class="song-header">
+      <div class="song-meta">
+        <div class="eq-badge" aria-hidden="true">
+          <div class="eq-bars">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </div>
+        </div>
+        <div class="song-text">
+          <div class="song-title" id="song-title"><span id="title">等待播放</span><span id="title-separator" hidden> · </span><span class="inline-artist" id="artist" hidden></span></div>
+        </div>
+      </div>
+      <span class="live-pill" id="live-state" hidden>已暂停</span>
+    </div>
+    <div class="lyric-block" id="lyric-block">
+      <div class="lyric-main" id="lyric-main">等待歌词</div>
+      <div class="lyric-sub" id="lyric-sub" hidden></div><div class="lyric-next" id="lyric-next" hidden></div>
+    </div>
+    <div class="footer-section">
+      <div class="progress-track" id="progress-track" role="progressbar" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="footer-meta">
+        <span class="queue-status">
+          <span class="queue-dot" id="queue-dot"></span>
+          <span id="queue-text">待播队列为空</span>
+        </span>
+        <span class="time-text" id="time-text">0:00 / 0:00</span>
+      </div>
+      <div class="queue-list" id="queue-list" hidden></div>
+    </div>
+  </div>
+<script>__OVERLAY_CLIENT__</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>EchoMusic · 歌曲组件</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;width:100%;height:100%;background:transparent!important;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{--text:#58a1cb;--panel:#365f6a;--accent:#08649f;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:var(--text)}
+#canvas{position:fixed;inset:0;overflow:hidden}
+#widget{position:absolute;top:50%;left:50%;width:904px;height:138px;display:grid;grid-template-columns:138px 384px 350px;gap:16px;transform:translate(-50%,-50%) scale(var(--scale,1));transform-origin:center}
+#art,.panel{border-radius:14px;overflow:hidden}.panel{background:var(--panel)}
+#art{width:138px;height:138px;position:relative;background:var(--panel)}
+#cover{display:block;width:100%;height:100%;object-fit:cover}#cover[hidden]{display:none}
+#placeholder{position:absolute;inset:0;display:grid;place-items:center;font-size:48px;opacity:.45}
+#metadata{display:flex;flex-direction:column;justify-content:center;padding:16px 34px;min-width:0}
+.text-window{overflow:hidden;min-width:0}
+.text-window.is-scrolling{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);margin:0 -18px;padding:0 18px}
+.scroll-text{display:block;width:max-content;white-space:nowrap}
+#title{font-size:29px;font-weight:700;line-height:1.36;letter-spacing:-.01em}
+#artist{font-size:22px;font-weight:400;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;opacity:.88}
+#request-notice{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;margin-inline:-10px}
+.notice-label{white-space:nowrap;font-size:19px;font-weight:700;line-height:1.3;padding-inline-end:12px;border-inline-end:1px solid color-mix(in srgb,currentColor 45%,transparent)}
+.notice-song{font-size:24px;font-weight:600;line-height:1.4}
+#playback{padding:32px 40px 28px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.time-row{display:flex;align-items:center;justify-content:space-between;font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+#equalizer{height:24px;display:flex;align-items:center;gap:6px;justify-content:center;margin:0 10px;color:var(--accent)}
+.bar{width:6px;height:16px;border-radius:4px;background:currentColor;transform-origin:center;animation:pulse .65s ease-in-out infinite alternate}
+.bar:nth-child(2){height:24px;animation-delay:-.3s}.bar:nth-child(3){height:20px;animation-delay:-.1s}.bar:nth-child(4){height:16px;animation-delay:-.45s}.bar:nth-child(5){height:21px;animation-delay:-.2s}
+@keyframes pulse{from{transform:scaleY(.42)}to{transform:scaleY(1)}}
+body.paused .bar{animation-play-state:paused;transform:scaleY(.3)}
+#progress{height:10px;border-radius:5px;background:color-mix(in srgb,var(--accent) 40%,#00284d);overflow:hidden}
+#fill{height:100%;width:0;background:var(--accent);border-radius:5px}
+@media(prefers-reduced-motion:reduce){.bar{animation:none}.text-window.is-scrolling{-webkit-mask-image:none;mask-image:none;margin:0;padding:0}.scroll-text{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+</style></head><body class="paused">
+<div id="canvas"><main id="widget" aria-label="EchoMusic 当前歌曲">
+ <div id="art"><span id="placeholder" aria-hidden="true">♫</span><img id="cover" alt="歌曲封面" hidden></div>
+ <section id="metadata" class="panel">
+  <div id="song-info"><div id="title-window" class="text-window"><span id="title" class="scroll-text">等待播放</span></div><div id="artist"></div></div>
+  <div id="request-notice" role="status" aria-atomic="true" hidden>
+   <div class="notice-label">点歌成功</div>
+   <div id="request-title-window" class="notice-song text-window"><span id="request-title" class="scroll-text"></span></div>
+  </div>
+ </section>
+ <section id="playback" class="panel"><div class="time-row"><span id="elapsed">00:00</span><div id="equalizer" aria-label="已暂停"><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i></div><span id="duration">00:00</span></div><div id="progress" role="progressbar" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div></section>
+</main></div><script>__SONG_CLIENT__</script></body></html>

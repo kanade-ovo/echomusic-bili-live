@@ -1,0 +1,19 @@
+{
+  "id": "bili-live-requests",
+  "name": "B站直播点歌",
+  "version": "1.6.0",
+  "description": "B站直播弹幕点歌与 BV/av 音频点播插件，内置 Now Playing 风格歌曲组件与透明纯歌词 OBS 来源，支持切歌权限与投票切歌，无缝衔接 EchoMusic 原生歌单。",
+  "author": "kanade-ovo",
+  "main": "index.js",
+  "icon": "icon.svg",
+  "capabilities": {
+    "audioSource": true,
+    "kugouApi": true,
+    "process": true,
+    "unrestrictedNetwork": true,
+    "webServer": true
+  },
+  "requires": {
+    "echoMusicVersion": ">=2.3.2 <3"
+  }
+}
