@@ -286,11 +286,11 @@ async function main() {
     if (!fs.existsSync(helperBin)) {
       throw new Error('Cannot package release without bin/echo-live-helper.exe. Pass --with-helper.');
     }
-    const zipName = `B站直播点歌_v${manifest.version}.zip`;
+    const zipName = `echomusic-bili-live-v${manifest.version}-win-x64.zip`;
     const zipPath = path.join(RELEASE, zipName);
     const zipBuf = writeZip(DIST, zipPath);
     const zipSha = createHash('sha256').update(zipBuf).digest('hex');
-    fs.writeFileSync(path.join(RELEASE, `B站直播点歌_v${manifest.version}.sha256.txt`), `${zipSha}  ${zipName}\n`, 'utf8');
+    fs.writeFileSync(path.join(RELEASE, `echomusic-bili-live-v${manifest.version}-win-x64.sha256.txt`), `${zipSha}  ${zipName}\n`, 'utf8');
     summary.zip = zipPath;
     summary.zipBytes = zipBuf.length;
     summary.zipSha256 = zipSha;

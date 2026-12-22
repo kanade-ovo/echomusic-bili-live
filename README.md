@@ -36,7 +36,7 @@
 
 > 运行环境：Windows x64 版 **EchoMusic 2.3.2 或更新的 2.x 版本**（推荐 `2.3.3+`）。
 
-1. 前往本仓库 [Releases 页面](https://github.com/kanade-ovo/echomusic-bili-live/releases) 下载最新的 `B站直播点歌_vX.Y.Z.zip`（约 3.2 MB）。
+1. 前往本仓库 [Releases 页面](https://github.com/kanade-ovo/echomusic-bili-live/releases) 下载最新的 `echomusic-bili-live-vX.Y.Z-win-x64.zip`（约 3.2 MB）。
 2. 打开 EchoMusic，进入 **「设置 → 插件管理」**。
 3. 将下载的 `.zip` 文件直接拖入插件管理页面，安装后打开 **「B站直播点歌」** 启用开关。
 4. 首次启用时 EchoMusic 会弹窗询问是否允许运行弹幕后台组件（`echo-live-helper.exe`），请选择 **「允许并记住」**。
@@ -117,7 +117,7 @@ cd helper && go vet ./... && go test -v ./...
 
 # 完整构建：编译 Windows Go helper + 打包发布 ZIP + 安全校验
 npm run build:all
-# 产物位于 release/B站直播点歌_v1.6.0.zip 与对应的 .sha256.txt
+# 产物位于 release/echomusic-bili-live-v1.6.0-win-x64.zip 与对应的 .sha256.txt
 ```
 
 ---
