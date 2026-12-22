@@ -107,13 +107,13 @@ test('createPage renders 3-tab UI, strictly 2 OBS sources, live previews, and P0
   assert.match(obsText, /测试实时歌词/);
   assert.doesNotMatch(obsText, /完整卡片/);
 
-  // Open song widget style subpanel and confirm live preview + request notice toggle exist
+  // Open song widget style subpanel and confirm live preview exists without removed request notice toggle
   const styleBtn = obsNodes.find(n => n.tag === 'button' && textContent(n) === '组件样式');
   assert.ok(styleBtn);
   styleBtn.props.onClick();
   obsNodes = flattenVNodes(render());
   assert.ok(obsNodes.some(n => String(n.props.class || '').includes('em-song-preview')), 'should render mini /song preview');
-  assert.match(textContent(obsNodes), /点歌成功横幅/);
+  assert.doesNotMatch(textContent(obsNodes), /点歌成功横幅/);
 
   // 3. Switch to Settings view
   navButtons[2].props.onClick();

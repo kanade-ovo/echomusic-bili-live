@@ -618,7 +618,6 @@ export async function activate(ctx) {
 
   const songState = () => {
     const track = current();
-    const notices = state.settings.songRequestNotice !== false ? controller.pruneNotices() : [];
     return {
       current: track ? {
         id: String(track.hash || track.id || ''),
@@ -627,9 +626,8 @@ export async function activate(ctx) {
         coverKey: coverIdentity(track),
       } : null,
       playback: readPlayback(),
-      requestNotices: notices,
       style: Object.fromEntries([
-        'songColor', 'songBackground', 'songAccent', 'songAutoColor', 'songHideOnPause', 'songRequestNotice',
+        'songColor', 'songBackground', 'songAccent', 'songAutoColor', 'songHideOnPause',
       ].map(k => [k, state.settings[k]])),
     };
   };
@@ -955,7 +953,7 @@ export function createPage(ctx, state, actions, current, helpers = {}) {
       };
 
       const resetSongStyle = () => {
-        const keys = ['songColor', 'songBackground', 'songAccent', 'songAutoColor', 'songHideOnPause', 'songRequestNotice'];
+        const keys = ['songColor', 'songBackground', 'songAccent', 'songAutoColor', 'songHideOnPause'];
         const patch = Object.fromEntries(keys.map(k => [k, DEFAULTS[k]]));
         Object.assign(form.value, patch);
         actions.settings(patch);
@@ -1309,7 +1307,6 @@ export function createPage(ctx, state, actions, current, helpers = {}) {
                     ]),
                     h('div', {class: 'em-subpanel-controls'}, [
                       toggleSwitch('跟随封面配色', form.value.songAutoColor, v => { form.value.songAutoColor = v; }),
-                      toggleSwitch('点歌成功横幅', form.value.songRequestNotice, v => { form.value.songRequestNotice = v; }),
                       toggleSwitch('暂停时隐藏', form.value.songHideOnPause, v => { form.value.songHideOnPause = v; }),
                       colorField('文字', 'songColor'),
                       colorField('底色', 'songBackground'),

@@ -36,7 +36,6 @@ export const DEFAULTS = Object.freeze({
   songAccent: '#08649f',
   songAutoColor: true,
   songHideOnPause: false,
-  songRequestNotice: true,
   showLyrics: true,
   lyricSize: 30,
   lyricColor: '#52dfa9',
@@ -61,7 +60,7 @@ export function settingsOf(input = {}) {
   const boolKeys = [
     'accepting', 'autoPlay', 'resumeBackground', 'showLyrics',
     'lyricBold', 'lyricShadow', 'lyricNext', 'lyricTranslation',
-    'overlayTransparent', 'songAutoColor', 'songHideOnPause', 'songRequestNotice',
+    'overlayTransparent', 'songAutoColor', 'songHideOnPause',
   ];
   for (const key of boolKeys) {
     if (typeof input[key] === 'boolean') out[key] = input[key];
@@ -310,7 +309,6 @@ export function initialState(saved = {}) {
     active: null,
     history: Array.isArray(saved.history) ? saved.history.slice(0, 80) : [],
     logs: [],
-    requestNotices: [],
     searching: '',
     background: null,
     savedMode: null,
@@ -420,29 +418,6 @@ export class LiveController {
     this.skipVoteTrackId = trackId;
   }
 
-  pruneNotices() {
-    const now = this.now();
-    if (!Array.isArray(this.state.requestNotices)) this.state.requestNotices = [];
-    this.state.requestNotices = this.state.requestNotices.filter(n => n.expiresAt > now).slice(-12);
-    return this.state.requestNotices;
-  }
-
-  pushNotice(song, viewer) {
-    const at = this.now();
-    this.pruneNotices();
-    this.state.requestNotices.push({
-      id: `n${at.toString(36)}-${++this.seq}`,
-      title: displayTitle(song),
-      artist: String(song.artist || ''),
-      viewer: viewer.name,
-      at,
-      expiresAt: at + 15000,
-    });
-    if (this.state.requestNotices.length > 12) {
-      this.state.requestNotices.splice(0, this.state.requestNotices.length - 12);
-    }
-  }
-
   save() {
     return {
       settings: {...this.state.settings},
@@ -477,7 +452,6 @@ export class LiveController {
     this.state.pending.push(request);
     this.cooldowns.set(viewer.id, this.now());
     this.state.successes++;
-    this.pushNotice(song, viewer);
     this.mirror();
     this.log('accepted', `已加入队列：${song.title} · ${song.artist}`, viewer.name);
     return request;

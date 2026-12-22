@@ -1,6 +1,6 @@
 # Third-Party Notices & Disclaimer
 
-EchoMusic · B站直播点歌 (`echomusic-bili-live`) v1.6.0
+EchoMusic · B站直播点歌 (`echomusic-bili-live`) v1.6.1
 
 This is an unofficial community plugin for an independently installed **EchoMusic** desktop player.
 EchoMusic itself, music files, user account credentials, private broadcaster identity codes, and fixed control tokens are **not** included or redistributed in this repository or its releases.

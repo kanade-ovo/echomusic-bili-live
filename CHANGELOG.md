@@ -1,5 +1,12 @@
 # 更新日志 (Changelog)
 
+## v1.6.1 (2026-12-22)
+
+- 移除 OBS 歌曲组件（`/song`）多余的「点歌成功」横幅提示及其设置开关，保持歌曲信息区纯净稳定地显示当前歌名与歌手。
+- 补齐对开源项目 [Widdit/now-playing-service](https://github.com/Widdit/now-playing-service)（MIT License）的 OBS 歌曲组件视觉设计来源声明与致谢。
+
+---
+
 ## v1.6.0 (2026-12-22) — 正式全源码开源版
 
 ### 架构与开源工程化

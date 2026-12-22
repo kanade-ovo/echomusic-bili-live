@@ -9,20 +9,10 @@ let automaticPalette = null;
 
 const titleWindow = byId('title-window');
 const titleText = byId('title');
-const songInfo = byId('song-info');
-const noticeBox = byId('request-notice');
-const noticeWindow = byId('request-title-window');
-const noticeTitle = byId('request-title');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let titleTrackId = '';
 let titleOffset = 0;
 let titleScroll;
-
-const noticesStartedAt = Date.now();
-const seenNotices = new Map();
-const pendingNotices = [];
-let noticeTimer;
-let noticeScroll;
 
 function overflowDistance(view, text) {
   const innerWidthPx = view.classList.contains('is-scrolling') ? view.clientWidth - 36 : view.clientWidth;
@@ -62,64 +52,10 @@ function setSongTitle(track, fallback = '等待播放') {
   fitTitle(true);
 }
 
-function clearNotice() {
-  clearTimeout(noticeTimer);
-  noticeTimer = undefined;
-  noticeScroll?.cancel();
-  noticeScroll = null;
-  noticeWindow.classList.remove('is-scrolling');
-  noticeBox.hidden = true;
-  songInfo.hidden = false;
-}
-
-function showNextNotice() {
-  clearNotice();
-  let notice = pendingNotices.shift();
-  while (notice && notice.expiresAt <= Date.now()) notice = pendingNotices.shift();
-  if (!notice) return;
-
-  noticeTitle.textContent = notice.title;
-  noticeWindow.title = notice.title;
-  songInfo.hidden = true;
-  noticeBox.hidden = false;
-  const distance = overflowDistance(noticeWindow, noticeTitle);
-  noticeWindow.classList.toggle('is-scrolling', distance > 0);
-  let displayMs = 4000;
-  if (distance > 0) {
-    const holdMs = 850;
-    const travelMs = Math.max(1150, Math.min(5150, distance / 60 * 1000));
-    noticeScroll = scrollBackAndForth(noticeTitle, distance, travelMs, holdMs, 1);
-    displayMs = 2 * (travelMs + holdMs);
-  }
-  noticeTimer = setTimeout(showNextNotice, displayMs);
-}
-
-function receiveNotices(notices, enabled) {
-  if (enabled === false) {
-    pendingNotices.length = 0;
-    clearNotice();
-    return;
-  }
-  if (!Array.isArray(notices)) return;
-  const now = Date.now();
-  for (const [id, expiresAt] of seenNotices) {
-    if (expiresAt <= now) seenNotices.delete(id);
-  }
-  for (const notice of notices) {
-    if (notice.at < noticesStartedAt || notice.expiresAt <= now || seenNotices.has(notice.id)) continue;
-    seenNotices.set(notice.id, notice.expiresAt);
-    pendingNotices.push(notice);
-  }
-  if (noticeTimer === undefined && pendingNotices.length) showNextNotice();
-}
-
 const observeTitle = new ResizeObserver(() => fitTitle());
 observeTitle.observe(titleWindow);
 observeTitle.observe(titleText);
-reducedMotion.addEventListener('change', () => {
-  fitTitle(true);
-  if (reducedMotion.matches) noticeScroll?.cancel();
-});
+reducedMotion.addEventListener('change', () => fitTitle(true));
 
 function songClock(value) {
   const seconds = Math.max(0, Math.floor(Number(value) || 0));
@@ -174,7 +110,6 @@ function renderSong(s) {
   setSongTitle(track);
   byId('artist').textContent = track?.artist || '';
   byId('artist').title = track?.artist || '';
-  receiveNotices(s.requestNotices, style.songRequestNotice !== false);
   document.body.classList.toggle('paused', !p.playing);
   byId('equalizer').setAttribute('aria-label', p.playing ? '正在播放' : '已暂停');
   byId('widget').style.visibility = style.songHideOnPause && !p.playing ? 'hidden' : 'visible';
@@ -244,8 +179,6 @@ async function updateSong() {
   } catch {
     songSnapshot = null;
     document.body.classList.add('paused');
-    clearNotice();
-    pendingNotices.length = 0;
     setSongTitle(null, '等待 EchoMusic 连接');
     byId('artist').textContent = '';
     byId('widget').style.visibility = 'visible';

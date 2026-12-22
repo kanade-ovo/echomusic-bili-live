@@ -172,7 +172,7 @@ test('built dist/plugin/index.js activates cleanly, serves optimized OBS routes,
   assert.equal(tlJson.key, stateJson.lyrics.timelineKey);
   assert.equal(tlJson.lines.length, 2);
 
-  // 3. /song/state cleans title via songWidgetTitle and includes requestNotices after simulate
+  // 3. /song/state cleans title via songWidgetTitle and omits removed requestNotices
   const token = env.storageMap.get('control-token');
   assert.match(token, /^[a-f0-9]{64}$/);
   const simResp = await handler({
@@ -186,15 +186,15 @@ test('built dist/plugin/index.js activates cleanly, serves optimized OBS routes,
   const songResp = await handler({method: 'GET', path: '/song/state', headers: {}});
   const songJson = JSON.parse(songResp.body);
   assert.equal(songJson.current.title, 'セプテンバー (札幌 version)');
-  assert.equal(songJson.requestNotices.length, 1);
-  assert.equal(songJson.requestNotices[0].title, '七里香');
+  assert.equal(songJson.requestNotices, undefined);
+  assert.equal(songJson.style.songRequestNotice, undefined);
 
   // 4. EchoMusic 2.3.3 onTimeUpdate kickPoll hook is wired
   assert.equal(typeof env.getTimeUpdateCb(), 'function');
 
-  // 5. HTML routes render cleanly (250ms polling + request-notice banner)
+  // 5. HTML routes render cleanly (250ms polling, no redundant request-notice banner)
   const songPage = await handler({method: 'GET', path: '/song', headers: {}});
-  assert.match(songPage.body, /id="request-notice"/);
+  assert.doesNotMatch(songPage.body, /id="request-notice"|点歌成功/);
   assert.match(songPage.body, /setInterval\(updateSong,\s*250\)/);
   const lyricPage = await handler({method: 'GET', path: '/desktop-lyrics', headers: {}});
   assert.match(lyricPage.body, /\/overlay\/timeline/);

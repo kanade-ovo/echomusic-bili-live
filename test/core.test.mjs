@@ -74,7 +74,7 @@ test('DEFAULTS matches v1.5.1+ out-of-the-box user configuration', () => {
   assert.equal(DEFAULTS.songAutoColor, true);
   assert.equal(DEFAULTS.skipPolicy, 'requester');
   assert.equal(DEFAULTS.skipVoteCount, 3);
-  assert.equal(DEFAULTS.songRequestNotice, true);
+  assert.equal('songRequestNotice' in DEFAULTS, false);
 });
 
 test('settingsOf sanitizes custom fonts, commandAliases, and skips invalid values', () => {
@@ -190,7 +190,7 @@ test('multi-part BV deduplication distinguishes P1 and P2 and populates EchoMusi
   assert.equal(state.pending[0].song.biliPage, 2);
 });
 
-test('viewer cancel request, blocked users, commandAliases, queue move/playNow, and requestNotices', async () => {
+test('viewer cancel request, blocked users, commandAliases, and queue move/playNow', async () => {
   let now = 1_700_000_000_000;
   const host = makeHost();
   const state = initialState({settings: {commandAliases: '点播', blockedUsers: 'bad-user'}});
@@ -210,7 +210,7 @@ test('viewer cancel request, blocked users, commandAliases, queue move/playNow, 
   await ctrl.accept({id: 'x4', openId: 'u1', name: '观众1', text: '点播 songB'});
   now += 4000;
   await ctrl.accept({id: 'x5', openId: 'u1', name: '观众1', text: '点播 songC'});
-  assert.equal(state.requestNotices.length, 3);
+  assert.equal(state.requestNotices, undefined);
   assert.deepEqual(state.pending.map(r => r.song.title), ['songB', 'songC']);
 
   // Move down / up

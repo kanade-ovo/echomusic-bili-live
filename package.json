@@ -1,6 +1,6 @@
 {
   "name": "echomusic-bili-live",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": true,
   "type": "module",
   "description": "EchoMusic plugin for Bilibili live room danmaku song requests, BV audio streaming, and OBS song/lyric widgets.",
