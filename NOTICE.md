@@ -9,6 +9,10 @@ EchoMusic itself, music files, user account credentials, private broadcaster ide
 
 - The plugin source (`src/`) and Go live helper source (`helper/`) are licensed under the **MIT License** (see [LICENSE](./LICENSE)).
 
+## Design Attribution & Acknowledgements
+
+- **OBS Song Widget (`/song`) Visual Design**: The three-panel rounded-card visual layout, proportions, and default color palette of `/song` (`src/song.html`, `src/song-client.js`) are directly modeled after **[Widdit/now-playing-service](https://github.com/Widdit/now-playing-service)** (MIT License). All HTML, CSS, and JavaScript implementation code in this plugin was independently rewritten from scratch to integrate natively with EchoMusic. Special thanks to Widdit for the original design.
+
 ## Bundled Helper Dependencies
 
 When compiled into `bin/echo-live-helper.exe`, the Go helper links the following open-source libraries (license texts are included under `licenses/`):
