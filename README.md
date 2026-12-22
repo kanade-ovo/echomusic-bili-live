@@ -4,7 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/kanade-ovo/echomusic-bili-live)](https://github.com/kanade-ovo/echomusic-bili-live/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-为 **[EchoMusic](https://github.com/)**（Windows x64，`>= 2.3.2 < 3`，已深度适配 `2.3.3`）打造的 **B站直播弹幕点歌插件**。
+为 **[EchoMusic](https://github.com/hoowhoami/EchoMusic)**（Windows x64）打造的 **B站直播弹幕点歌插件**。
 
 全程使用 EchoMusic 原生播放器与音质管线播放，无需运行独立的第三方点歌播放器；插件与 Go 弹幕后台组件**100% 全源码开源**，发布包仅 **~3.2 MB**，开箱即用。
 
