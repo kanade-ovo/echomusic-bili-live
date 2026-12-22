@@ -1,4 +1,4 @@
-# EchoMusic · B站直播点歌 (`echomusic-bili-live`)
+# EchoMusic直播点歌 (`echomusic-bili-live`)
 
 [![CI](https://github.com/kanade-ovo/echomusic-bili-live/actions/workflows/ci.yml/badge.svg)](https://github.com/kanade-ovo/echomusic-bili-live/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/kanade-ovo/echomusic-bili-live)](https://github.com/kanade-ovo/echomusic-bili-live/releases)
@@ -133,7 +133,7 @@ npm run build:all
 
 ## 致谢（Acknowledgements）
 
-- **[Widdit/now-playing-service](https://github.com/Widdit/now-playing-service)**（MIT License）：本插件 OBS 歌曲组件（`/song`）的三区块圆角视觉设计、布局比例与默认配色方案直接参考/复刻自该开源项目，前端 HTML/CSS/JS 与 EchoMusic 数据对接代码由本项目独立重写实现。特此向原作者 Widdit 致谢！
+- **[Widdit/now-playing-service](https://github.com/Widdit/now-playing-service)**（MIT License）：本插件 OBS 歌曲组件（`/song`）的视觉设计源自该开源项目，特此向原作者 Widdit 致谢！
 - **EchoMusic**：提供强大的本地音乐播放、音质管线、音量均衡与插件生态支持。
 
 ---
